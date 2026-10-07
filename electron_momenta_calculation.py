@@ -6,6 +6,8 @@ import argon_05_09 as argon
 
 from datetime import datetime
 
+# Перед расчетом выставь нужный конфиг в ion_config.py!!!!
+
 DATA_PATH = r"D:\MC_Ion\01-10-2026_23-32-04_C"
 
 if __name__ == '__main__':

@@ -8,12 +8,11 @@ import numpy as np
 
 def pulse_energy_estimation():
     def time_part(time):
-        first_part = np.cos(np.pi * time / cfg.tau / 2) ** 4
-        first_exp_part = np.exp(-time ** 2 / cfg.tau ** 2) ** 2
-        second_part = np.cos(time) ** 2
-        return first_part * second_part
+        envelope_part = np.cos(time / cfg.T) ** 4
+        phase_part = np.cos(time) ** 2
+        return envelope_part * phase_part
 
-    time_integral = quad(time_part, 0, cfg.tau)[0]
+    time_integral = quad(time_part, 0., cfg.T * np.pi / 2.)[0]
     atomic_lambda = cfg.gauss_wavelength / cfg.a_B
 
     energy_in_joules = 1.6e-19 * 27.2 * \
@@ -23,9 +22,9 @@ def pulse_energy_estimation():
 
 
 def pulse_envelope(time, x):
-    env_phase = time - 2 * np.pi * x
-    if (-cfg.tau <= env_phase) & (env_phase <= cfg.tau):
-        envelope = np.cos(np.pi * env_phase / cfg.tau / 2) ** 2
+    env_phase = time - 2. * np.pi * x
+    if np.abs(env_phase) <= cfg.T * np.pi / 2.:
+        envelope = np.cos(env_phase / cfg.T) ** 2
     else:
         envelope = 0.
     return envelope
@@ -226,14 +225,10 @@ def electron_trajectories_simulation(selected_ionization_data, n_processes=None)
     print(f"\nТраекторий для расчёта: {len(selected_ionization_data)}")
     print(f"Процессов: {n_processes}")
 
-    worker_input = [
-        selected_ionization_data[i] for i in range(len(selected_ionization_data))
-    ]
-
     with Pool(processes=n_processes) as pool:
         results = list(tqdm(
-            pool.imap(single_electron_trajectory_process, worker_input),  # порядок данных в выводе СОХРАНЯЕТСЯ
-            total=len(worker_input),
+            pool.imap(single_electron_trajectory_process, selected_ionization_data),  # порядок в выводе СОХРАНЯЕТСЯ
+            total=len(selected_ionization_data),
             desc='Траектории'
         ))
 

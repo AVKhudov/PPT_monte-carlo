@@ -207,7 +207,6 @@ def solve_electron_trajectory(t_start, initial_r_v):
 
 def single_electron_trajectory_process(initial_data):
     initial_t = initial_data[0]
-    electron_sort = int(initial_data[1])
     initial_position = initial_data[2:]
 
     t_arr, x_arr, y_arr, z_arr, p_x_arr, p_y_arr, p_z_arr = solve_electron_trajectory(
@@ -215,7 +214,7 @@ def single_electron_trajectory_process(initial_data):
         initial_position,
     )
 
-    return electron_sort, t_arr, x_arr, y_arr, z_arr, p_x_arr, p_y_arr, p_z_arr
+    return t_arr, x_arr, y_arr, z_arr, p_x_arr, p_y_arr, p_z_arr
 
 
 def electron_trajectories_simulation(selected_ionization_data, n_processes=None):
@@ -233,9 +232,8 @@ def electron_trajectories_simulation(selected_ionization_data, n_processes=None)
         ))
 
     n_selected = len(results)
-    n_steps = len(results[0][1])
+    n_steps = len(results[0][0])
 
-    electron_sorts = np.empty(n_selected, dtype=int)
     t_array = np.empty((n_selected, n_steps))
     x_array = np.empty((n_selected, n_steps))
     y_array = np.empty((n_selected, n_steps))
@@ -245,17 +243,15 @@ def electron_trajectories_simulation(selected_ionization_data, n_processes=None)
     p_z_array = np.empty((n_selected, n_steps))
 
     for i, result in enumerate(results):
-        electron_sorts[i] = result[0]
-        t_array[i] = result[1]
-        x_array[i] = result[2]
-        y_array[i] = result[3]
-        z_array[i] = result[4]
-        p_x_array[i] = result[5]
-        p_y_array[i] = result[6]
-        p_z_array[i] = result[7]
+        t_array[i] = result[0]
+        x_array[i] = result[1]
+        y_array[i] = result[2]
+        z_array[i] = result[3]
+        p_x_array[i] = result[4]
+        p_y_array[i] = result[5]
+        p_z_array[i] = result[6]
 
     return {
-        "sorts": electron_sorts,
         "t": t_array,
         "x": x_array,
         "y": y_array,

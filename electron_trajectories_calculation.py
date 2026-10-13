@@ -2,7 +2,7 @@ import os
 import numpy as np
 import electron_library as el_lib
 import ion_data_process_library as ion_proc
-import argon_05_09 as argon
+import c_ionization_driver as c_driver
 
 # Файл, в котором расчет траекторий электронов вынесен отдельно
 # Работает с массивом electron_motion_input в качестве входных данных
@@ -10,7 +10,7 @@ import argon_05_09 as argon
 
 # electron_motion_input = [[t, sort, x, y, z], [t, sort, x, y, z], ...]
 
-DATA_PATH = r"D:\MC_Ion\27-09-2026_23-50-54_C\electron_motion_28-09-2026_02-31-05"
+DATA_PATH = r"D:\MC_Ion\Apollon\08-10-2026_14-24-47_1e23_0.0\electron_motion_08-10-2026_19-52-10"
 
 if __name__ == '__main__':
 
@@ -52,7 +52,7 @@ if __name__ == '__main__':
                                    rf'trajectories\sort_{sort}_gamma_threshold_{gamma_threshold}')
     os.makedirs(trajectory_path)
 
-    argon.save_simulation_parameters(trajectory_path)
+    c_driver.save_simulation_parameters(trajectory_path)
 
     ion_proc.save_file(trajectory_path, 'trajectory_t', electron_trajectories["t"])
     ion_proc.save_file(trajectory_path, 'trajectory_x', electron_trajectories["x"])

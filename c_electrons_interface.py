@@ -2,7 +2,7 @@ import ctypes
 import time as tm
 import numpy as np
 
-DLL_PATH = r"C:\Users\Dns\Desktop\НИРС 4 сезон\монте карла\boris_electrons\boris_ext_ion_time.dll"
+DLL_PATH = r"C:\Users\Dns\Desktop\НИРС 4 сезон\монте карла\boris_electrons\boris_apollon.dll"
 
 dll = ctypes.CDLL(DLL_PATH)
 

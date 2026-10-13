@@ -47,12 +47,15 @@ def run_argon_simulation():
 
 
 def save_simulation_arrays(simulation_results, data_output_path):
+    # Словарь с разными параметрами, чтобы лишний раз не подключать ion_config
     all_params_dictionary = {
         'n_atoms': cfg.n_atoms,
         'intensity': cfg.intensity,
         'a_0': cfg.a_0,
+        'E_0': cfg.atomic_field,
         'w_0': cfg.w_0,
         'tau': cfg.tau,
+        'T': cfg.T,
         't_0': cfg.t_0,
         't_electron': cfg.t_electron,
         'delta_t': cfg.delta_t,
@@ -67,10 +70,6 @@ def save_simulation_arrays(simulation_results, data_output_path):
     dictionary_path = os.path.join(data_output_path, 'all_params_dict.pkl')
     with open(dictionary_path, 'wb') as f:
         pickle.dump(all_params_dictionary, f)
-
-    params = [cfg.n_atoms, cfg.tau, cfg.t_0, cfg.delta_t, cfg.z_max, cfg.intensity]
-    ion_proc.save_file(data_output_path, 'params.npy', np.array(params))
-    ion_proc.save_file(data_output_path, 'form.npy', cfg.form)
 
     ion_proc.save_file(data_output_path, 'time_array.npy', simulation_results["time_array"])
     ion_proc.save_file(data_output_path, 'ionization_array.npy', simulation_results["ionization_array"])
@@ -113,8 +112,11 @@ def save_simulation_parameters(data_output_path):
         "Радиус перетяжки в длинах волн": cfg.w_0,
         "Длина волны, мкм": cfg.wavelength,
         "Частота поля, 1/с": f"{cfg.frequency:.2e}",
-        "Длительность импульса (omega * tau)": cfg.tau,
-        "Длительность импульса (fs)": f"{cfg.tau / cfg.frequency * 1e15:.1f}",
+        "Длительность импульса FWHM (omega * tau)": cfg.tau,
+        "Длительность импульса FWHM (fs)": f"{cfg.tau / cfg.frequency * 1e15:.1f}",
+        "Параметр T огибающей (omega * T)": cfg.T,
+        "Параметр T огибающей (fs)": f"{cfg.T / cfg.frequency * 1e15:.1f}",
+        "Полная длительность импульса (fs)": f"{np.pi * cfg.T / cfg.frequency * 1e15:.1f}",
         "Длительность симуляции (omega * t)": cfg.t_0,
         "Длительность симуляции (fs)": f"{cfg.t_0 / cfg.frequency * 1e15:.1f}",
         "Длительность симуляции электронов (omega * t)": cfg.t_electron,

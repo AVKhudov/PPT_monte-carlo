@@ -13,11 +13,12 @@ static double cos_envelope(
     double tau
 )
 {
+     double T = tau / (2.0 * 0.57);
      double env_phase = moment_of_time - 2.0 * PI * x;
 
-     if (-tau <= env_phase && env_phase <= tau)
+     if (-PI / 2.0 * T <= env_phase && env_phase <= PI / 2.0 * T)
      {
-         double cos_part_envelope = cos(PI * env_phase / tau / 2.0);
+         double cos_part_envelope = cos(env_phase / T);
          double envelope = cos_part_envelope * cos_part_envelope;
          return envelope;
      }
@@ -199,14 +200,10 @@ static void single_ion_process(
 
     double probability;  // вероятность ионизации
 
-    double start_time = 2.0 * PI * x - tau - 10.0 * delta_t;  // работаем с атомом только в те моменты времени, когда в его точке есть поле
-    double finish_time = 2.0 * PI * x + tau + 10.0 * delta_t;
+    double T = tau / (2 * 0.57);
 
-    int i_start_python = floor((start_time + t_0) / delta_t);  // индексы Python-сетки по времени
-    int i_finish_python = ceil((finish_time + t_0) / delta_t);
-
-    double start_time_python = -t_0 + i_start_python * delta_t;  // времена, точно соответствующие Python-сетке по времени
-    double finish_time_python = -t_0 + i_finish_python * delta_t;
+    double start_time = 2.0 * PI * x - PI / 2.0 * T - 10.0 * delta_t;  // работаем с атомом только в те моменты времени, когда в его точке есть поле
+    double finish_time = 2.0 * PI * x + PI / 2.0 * T + 10.0 * delta_t;
 
     double current_time = start_time;  // текущее время, которое будет обновляться в цикле
 
@@ -366,7 +363,7 @@ double *ionization_simulation(
     double (*placed_cells)[7],
     int number_of_atoms,
 
-    double t_0,  // для ion_times и Python-времен (пусть пока будет)
+    double t_0,  // для ion_times
     double delta_t,
 
     int max_ion,

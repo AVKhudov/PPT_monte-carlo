@@ -123,7 +123,7 @@ def save_simulation_parameters(data_output_path):
         "Интенсивность поля в фокусе (Вт/см^2)": f"{cfg.intensity:.2e}",
         "Амплитуда поля (ат. ед.)": f"{cfg.atomic_field:.0f}",
         "Параметр a_0": f"{cfg.a_0:.0f}",
-        "Энергия пучка (Дж)": f"{el_lib.pulse_energy_estimation():.0f}",
+        "Энергия пучка (Дж)": f"{el_lib.pulse_energy_estimation():.1f}",
         "Продольная компонента магнитного поля": cfg.longitudinal_component,
         "Эллиптичность поля": cfg.eps,
         "Радиус перетяжки в длинах волн": cfg.w_0,

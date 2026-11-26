@@ -44,8 +44,6 @@ def electron_phi_energy_chart_sorted_latex(
         letter_caption_horizontal_position=0.98,
 
         crossed_field_curve=False,
-        theta_min_estimated_caption_vertical_position=0.95,
-        theta_min_estimated_caption_horizontal_position=0.98,
 
         intensity_caption=False,
         intensity_caption_vertical_position=0.95,
@@ -65,7 +63,11 @@ def electron_phi_energy_chart_sorted_latex(
 
         high_energy_angle_caption=False,
         high_energy_angle_caption_vertical_position=0.95,
-        high_energy_angle_caption_horizontal_position=0.98
+        high_energy_angle_caption_horizontal_position=0.98,
+
+        high_energy_caption=False,
+        high_energy_caption_vertical_position=0.95,
+        high_energy_caption_horizontal_position=0.98
 ):
     # Маска электронов, летящих назад
     if mask:
@@ -230,22 +232,7 @@ def electron_phi_energy_chart_sorted_latex(
         ax.plot(
             curve_angles_truncated * 180. / np.pi,
             curve_values,
-            linewidth=4
-        )
-
-        theta_min_estimated = (
-            2. / params_dict['a_0'] * 180. / np.pi
-        )
-
-        ax.text(
-            theta_min_estimated_caption_horizontal_position,
-            theta_min_estimated_caption_vertical_position,
-            rf'$\theta_{{\min}}^{{\mathrm{{theory}}}}'
-            rf' = {theta_min_estimated:.2f}^\circ$',
-            transform=ax.transAxes,
-            ha='right',
-            va='top',
-            fontsize=captions_fontsize
+            linewidth=8
         )
 
     if w_0_caption:
@@ -311,25 +298,42 @@ def electron_phi_energy_chart_sorted_latex(
 
     # Средний угол наиболее энергичных электронов
     if high_energy_angle_caption:
-        energies_sorted = np.sort(energies_for_plot)[::-1]
-        high_energy = energies_sorted[10]
-
-        high_energies_idx = np.where(
-            energies_for_plot > high_energy
-        )[0]
+        high_energies_idx = np.argsort(energies_for_plot)[-10:]
         high_energies_angles = angles_for_plot[high_energies_idx]
         high_en_angle_value = np.mean(high_energies_angles)
+
+        theta_min_estimated = (
+                2. / params_dict['a_0'] * 180. / np.pi
+        )
 
         ax.text(
             high_energy_angle_caption_horizontal_position,
             high_energy_angle_caption_vertical_position,
-            rf'$\theta_{{\min}}^{{\mathrm{{sim}}}} = '
-            rf'{high_en_angle_value:.2f}^\circ$',
+            rf'$\theta_{{\min}} = {high_en_angle_value:.1f}^\circ \, ({theta_min_estimated:.1f}^\circ)$',
             transform=ax.transAxes,
             ha='right',
             va='top',
             fontsize=captions_fontsize
         )
+
+    if high_energy_caption:
+        energies_sorted = np.sort(energies_for_plot)[::-1]
+        high_energy = energies_sorted[:10]
+        print(high_energy)
+
+        gamma_max = np.mean(high_energy)
+        gamma_max_theor = params_dict['a_0'] ** 2 / 2.
+
+        ax.text(
+            high_energy_caption_horizontal_position,
+            high_energy_caption_vertical_position,
+            rf'$\gamma_{{\max}} = {gamma_max:.0f} \, ({gamma_max_theor:.0f})$',
+            transform=ax.transAxes,
+            ha='right',
+            va='top',
+            fontsize=captions_fontsize
+        )
+
 
     #plt.tight_layout()
 
@@ -601,7 +605,7 @@ def electron_psi_theta_distribution_latex(
         plt.show()
 
 
-def psi_theta_polar_plot(
+def phi_theta_polar_plot(
         p_x,
         p_y,
         p_z,
@@ -613,9 +617,6 @@ def psi_theta_polar_plot(
 
         left_energy_value=1.,
         right_energy_value=np.inf,
-
-        angle_max_value=90.,
-        angle_min_value=-90.,
 
         save=False,
         pic_title=None,
@@ -668,10 +669,9 @@ def psi_theta_polar_plot(
     theta_radian_angles = np.arctan2(
         p_transverse_array, p_x[energies_idx]
     )
-    theta_angles_for_plot = theta_radian_angles * 180. / np.pi
 
-    psi_radian_angles = np.arctan2(
-        p_y[energies_idx], p_x[energies_idx]
+    phi_radian_angles = np.arctan2(
+        p_z[energies_idx], p_y[energies_idx]
     )
 
     fig, ax = plt.subplots(
@@ -681,14 +681,11 @@ def psi_theta_polar_plot(
 
     # Scatter plot
     ax.scatter(
-        psi_radian_angles,
-        theta_angles_for_plot,
+        phi_radian_angles,
+        theta_radian_angles,
         s=8,
         c='#008000'
     )
-
-    ax.set_thetamax(angle_max_value)
-    ax.set_thetamin(angle_min_value)
 
     # Интенсивность
     if intensity_caption:

@@ -10,12 +10,12 @@ import c_ionization_driver as c_driver
 
 # electron_motion_input = [[t, sort, x, y, z], [t, sort, x, y, z], ...]
 
-DATA_PATH = r"D:\MC_Ion\Apollon\08-10-2026_14-24-47_1e23_0.0\electron_motion_08-10-2026_19-52-10"
+DATA_PATH = r"D:\MC_Ion\Apollon\08-10-2026_08-36-52_2e22_0.0"
 
 if __name__ == '__main__':
 
     gamma_threshold = 200.
-    sort = 9
+    sort = 16
 
     electron_motion_input = np.load(os.path.join(DATA_PATH, 'electron_motion_input.npy'))
 
